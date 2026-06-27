@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       nanostores:
-        specifier: ^1.0.0
-        version: 1.0.1
+        specifier: ^1.4.0
+        version: 1.4.0
     devDependencies:
       '@eslint/js':
         specifier: ^9.39.1
@@ -857,8 +857,8 @@ packages:
   nanospinner@1.2.2:
     resolution: {integrity: sha512-Zt/AmG6qRU3e+WnzGGLuMCEAO/dAu45stNbHY223tUxldaDAeE+FxSPsd9Q+j+paejmm0ZbrNVs5Sraqy3dRxA==, tarball: https://registry.npmjs.org/nanospinner/-/nanospinner-1.2.2.tgz}
 
-  nanostores@1.0.1:
-    resolution: {integrity: sha512-kNZ9xnoJYKg/AfxjrVL4SS0fKX++4awQReGqWnwTRHxeHGZ1FJFVgTqr/eMrNQdp0Tz7M7tG/TDaX8QfHDwVCw==, tarball: https://registry.npmjs.org/nanostores/-/nanostores-1.0.1.tgz}
+  nanostores@1.4.0:
+    resolution: {integrity: sha512-i0tloweeudshAEuddpDxcg9Ik6pkPfVsHIgKyf143JrgG7/MOh0+q7BypdLXZPoOP7fOYt1eTcwGkyiVmhJFkA==, tarball: https://registry.npmjs.org/nanostores/-/nanostores-1.4.0.tgz}
     engines: {node: ^20.0.0 || >=22.0.0}
 
   natural-compare@1.4.0:
@@ -1884,7 +1884,7 @@ snapshots:
     dependencies:
       picocolors: 1.1.1
 
-  nanostores@1.0.1: {}
+  nanostores@1.4.0: {}
 
   natural-compare@1.4.0: {}
 

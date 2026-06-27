@@ -21,7 +21,7 @@ export type AllPaths<
   T,
   P extends string = '',
   MaxDepth extends number = 12
-> = T extends null | undefined
+> = T extends undefined
   ? never
   : T extends (infer U)[]
   ?

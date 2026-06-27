@@ -1,6 +1,6 @@
 {
   "name": "@nanostores/deepmap",
-  "version": "0.0.2",
+  "version": "1.0.0",
   "description": "A helper for Nanostores to create deep maps",
   "keywords": [
     "store",
@@ -43,7 +43,7 @@
     "node": "^20.0.0 || >=22.0.0"
   },
   "peerDependencies": {
-    "nanostores": "^1.0.0"
+    "nanostores": "^1.4.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

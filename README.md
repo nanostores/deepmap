@@ -3,7 +3,7 @@
 <img align="right" width="64" height="64" title="Nano Stores logo"
 src="https://nanostores.github.io/nanostores/logo.svg">
 
-Deep maps extension for [Nano Stores](https://github.com/nanostores/nanostores) state manager.
+Deep maps extension for [Nano Stores](https://github.com/nanostores/nanostores) state manager. It provides a store to put big nested objects or arrays and change keys by path with fine-grained reactivity.
 
 ## Install
 
@@ -13,90 +13,116 @@ npm install @nanostores/deepmap
 
 ## Usage
 
-Import `deepMap` from this package instead of `nanostores` (which no longer has it).
-
-Use `setKey` to create, replace, or delete any value at a specific path.
+Import `deepMap` from this package to initialize a store with a deeply nested object or array.
 
 ```ts
 import { deepMap } from '@nanostores/deepmap'
 
-type StoreProps = {
+type StoreType = {
   user?: {
     name: string
     age: number
   }
   count?: number
+  items?: { id: string }[]
 }
 
-const $store = deepMap<StoreProps>({
+const $store = deepMap<StoreType>({
   user: {
     name: 'Luke',
     age: 19,
-  }
+  },
   count: 0,
 })
-
-// Replaces the value at 'count'
-$store.setKey('count', 1) // -> { ...restValues, count: 1 }
-
 ```
-Use `updateKey` to merge new data into an existing object. If the target isn't an object, it will be replaced.
+### Path Syntax
+
+`deepMap` provides various methods to interact with your nested state easily without mutating the original object. It supports two path syntaxes:
+- **`key.subkey`:** To access a deeply nested property in a object.
+- `key[0]`: To access an item in an array by index.
+
+### GetKey
+
+Use `getKey` to obtain the current value at a specific path.
 
 ```ts
-// 'updateKey' merges, keeping 'name' and only changing 'age'
-$store.updateKey('user', { age: 42 })
-// -> { user: { name: 'Luke', age: 42 }, ... }
+$store.getKey('user.name')
+// -> "Luke"
 ```
-To delete a property from an object or an item from an array, just set its path to `undefined`.
+
+### SetKey
+
+Use `setKey` to create or replace any value at a specific path.
+
+```ts
+// Replaces the value at 'count'
+$store.setKey('count', 1)
+
+// Note: undefined value is reserved for deletion
+```
+
+### UpdateKey and Update
+
+Use `updateKey` to merge new data into an existing object or to concatenate items into an array. If the target isn't an object or array, it will simply be replaced. Use `update` to modify the root state object.
+```ts
+$store.updateKey('user.age', 42)
+// -> { user: { name: 'Luke', age: 42 }, ... }
+
+// Pushes/concatenates new items to an array
+// Note: You need to use the [] syntax to update an array
+$store.updateKey('items', [{ id: 'uuid-2' }])
+// -> { items: [{ id: 'uuid-1' }, { id: 'uuid-2' }] }
+```
+
+### DeleteKey
+
+Use `deleteKey` to remove a property from an object. You can also use `setKey` with an `undefined` value.
 
 ```ts
 // Deletes 'count' from the store
+$store.deleteKey('count')
 $store.setKey('count', undefined)
-// -> { user: { name: 'Luke', age: 42 } }
-```
-### Working with Arrays
-DeepMap fully supports arrays as the root value or nested within your state. You can use standard array syntax [index] in your paths.
-
-```ts
-//Before
-const $store = deepMap<StoreProps[]>([{}]) // Type Error
-
-//After
-const $store = deepMap<StoreProps[]>([{}]) // OK
-
 ```
 
-### TypeScript Support
+## TypeScript Support
 
-The package is written in TypeScript and provides autocomplete for all methods and properties.
+The package is written in TypeScript and provides autocomplete for all methods and properties, even the nested ones.
 
 ```ts
-// Define your type with 'type' keyword instead of 'interface'
-// for better autocomplete
 type UserType = {
   id?: string
+  settings?: { theme: string }
 }
 
-const $userT = deepMap<UserType>({})
+const $user = deepMap<UserType>({})
 
-$userT.setKey('id', 'uuidString') // Suggestion autocomplete
-
+// Autocomplete will suggest 'id' and 'settings.theme'
+$user.setKey('settings.theme', 'dark')
 ```
-Typescript automatically infers the type of the store value.
+
+Typescript automatically infers and validates the type of the value at the specified path:
 
 ```ts
-type StoreProps = {
-  count?: number
-}
-
-const $store = deepMap<StoreProps>({})
-
 $store.setKey('count', 'randomString')
-// Type Error -> 'string' is not assignable to 'number'
-
-// IMPORTANT: an empty path ('') is treated as the root object
-$someStore.setKey('', 'randomString') // Replaces the entire store
+// Type Error -> 'string' is not assignable to type 'number'
 ```
+
+## Integrations
+
+### React & Preact
+
+When using a hook `useStore` you can pass an array of keys for listening to changes.
+
+```tsx
+// Reactivity in user branch, any child mutation fire a re-render
+const { name } = useStore($store, { keys: ['user']})
+
+// Specific reactivity
+
+const { name } = useStore($store, { keys: ['user.name']}) // Only listen the exact key path
+```
+
+If your component only depends on a specific nested value, listen to the exact path. This prevents unnecessary re-renders when sibling properties change.
 
 ## License
 
@@ -104,4 +130,4 @@ MIT
 
 ## Credits
 
-  * [Dan Kozlov](https://github.com/dkzlv) the author of `deepmap()` in [Nano stores](https://github.com/nanostores/nanostores) core.
+* [Dan Kozlov](https://github.com/dkzlv) the author of `deepmap()` in [Nano stores](https://github.com/nanostores/nanostores) core.

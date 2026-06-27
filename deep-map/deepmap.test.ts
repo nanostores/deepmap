@@ -82,7 +82,6 @@ describe('Test updateKey', () => {
   })
 })
 
-
 describe('Test path functions', () => {
   it('Should throw error when path is undefined', () => {
     const badCall = () => {
@@ -92,7 +91,6 @@ describe('Test path functions', () => {
     expect(badCall).toThrow()
   })
 })
-
 
 describe('getPath', () => {
   const state = {

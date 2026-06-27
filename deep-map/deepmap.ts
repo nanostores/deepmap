@@ -79,6 +79,18 @@ export type DeepMapStore<T extends BaseDeepMap> = {
   ) => void;
 
   /**
+   *
+   * Delete key store value.
+   *
+   * ```js
+   * $settings.deleteKey('visuals.theme');
+   * ```
+   *
+   * @param key The key name. Attributes can be split with a dot `.` and `[]`.
+   */
+  deleteKey: <K extends AllPaths<T>>(key: K) => void;
+
+  /**
    * Subscribe to store changes and call listener immediately.
    *
    * ```
@@ -146,6 +158,10 @@ export function deepMap<T extends BaseDeepMap>(init?: T): DeepMapStore<T> {
 
   $deepmap.update = (value: Partial<T> | undefined): void => {
     $deepmap.updateKey("", value);
+  };
+
+  $deepmap.deleteKey = <K extends AllPaths<T>>(key: K): void => {
+    $deepmap.setKey(key, undefined);
   };
 
   return $deepmap;
