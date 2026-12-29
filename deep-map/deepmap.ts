@@ -6,7 +6,7 @@ import type {
   FromPath,
   FromPathWithIndexSignatureUndefined,
 } from "./path.types.js";
-import { getPath, isObject, setPath } from "./path.js";
+import { getPath, hasOwnPath, isObject, setPath } from "./path.js";
 
 export type DeepMapStore<T extends BaseDeepMap> = {
   value: T;
@@ -133,8 +133,11 @@ export function deepMap<T extends BaseDeepMap>(init?: T): DeepMapStore<T> {
     key: K,
     value: FromPathWithIndexSignatureUndefined<T, K> | undefined,
   ): void => {
-    if (getPath(key, $deepmap.value as BaseDeepMap) !== value) {
-      const oldValue = $deepmap.value;
+    const oldValue = $deepmap.value;
+    if (
+      getPath(key, oldValue as BaseDeepMap) !== value ||
+      (value === undefined && hasOwnPath(key, oldValue))
+    ) {
       $deepmap.value = setPath(key, value, $deepmap.value as BaseDeepMap) as T;
       $deepmap.notify(oldValue, key as AllPaths<T>);
     }

@@ -62,6 +62,21 @@ export function getPath<
   return result as any;
 }
 
+// Check ownership separately from the value: undefined can be stored explicitly.
+export function hasOwnPath(path: string, obj: unknown): boolean {
+  if (path === '') return false;
+  const keys = normalizePath(path);
+  for (const [index, key] of keys.entries()) {
+    if (obj === null || typeof obj !== 'object' ||
+        !Object.prototype.hasOwnProperty.call(obj, key)) {
+      return false;
+    }
+    if (index === keys.length - 1) return true;
+    obj = (obj as Record<string, unknown>)[key];
+  }
+  return false;
+}
+
 /**
  * Set value in object by path.
  *

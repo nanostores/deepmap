@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { deepMap } from './deepmap.js'
 import { setPath, getPath, normalizePath } from './path.js'
 
@@ -47,6 +47,49 @@ describe('Test setKey', () => {
     const $storeObj1 = deepMap<Obj1>({ arr: ['initial'] })
     $storeObj1.setKey('arr[0]', undefined)
     expect($storeObj1.value).toEqual({ arr: [] })
+  })
+
+  it('deletes a present undefined nested property', () => {
+    const original: Obj1 = { a: { b: undefined, d: true } }
+    const $store = deepMap<Obj1>(original)
+    const listener = vi.fn()
+    const unbind = $store.listen(listener)
+
+    $store.deleteKey('a.b')
+
+    expect($store.get()).toStrictEqual({ a: { d: true } })
+    expect(original).toStrictEqual({ a: { b: undefined, d: true } })
+    expect(listener).toHaveBeenCalledTimes(1)
+
+    const deleted = $store.get()
+    $store.deleteKey('a.b')
+    expect($store.get()).toBe(deleted)
+    expect(listener).toHaveBeenCalledTimes(1)
+    unbind()
+  })
+
+  it('deletes a present undefined array item', () => {
+    const original: { items: (string | undefined)[] } = {
+      items: [undefined, 'keep']
+    }
+    const $store = deepMap(original)
+
+    $store.setKey('items[0]', undefined)
+
+    expect($store.get().items).toStrictEqual(['keep'])
+    expect(original.items).toStrictEqual([undefined, 'keep'])
+  })
+
+  it('does not create missing parents when deleting a missing path', () => {
+    const original: Obj1 = { a: undefined }
+    const $store = deepMap<Obj1>(original)
+    $store.deleteKey('a.b')
+    expect($store.get()).toBe(original)
+
+    const empty = deepMap<Obj1>()
+    empty.setKey('', undefined)
+    empty.deleteKey('a.b')
+    expect(empty.get()).toBeUndefined()
   })
 
   it('Should replace root object', () => {
